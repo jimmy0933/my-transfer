@@ -1,8 +1,7 @@
 name: Android CI
 
 on:
-  push:
-    branches: [ "master" ]
+  # Pushes to master are tested, built and published by release.yml.
   pull_request:
     branches: [ "master" ]
   workflow_dispatch:
@@ -30,42 +29,17 @@ jobs:
     - name: Run Lint
       run: ./gradlew lint
 
+    - name: Run unit tests
+      run: ./gradlew testDebugUnitTest
+
     - name: Build Debug APK
       run: ./gradlew assembleDebug
 
     - name: Upload Debug APK
+      # The build result matters here, not the account's artifact storage quota.
+      continue-on-error: true
       uses: actions/upload-artifact@v4
       with:
         name: CameraTranslator-debug
         path: CameraTranslator/app/build/outputs/apk/debug/app-debug.apk
-        retention-days: 30
-
-    - name: Check if Secret is set for Release
-      id: check_secret
-      run: |
-        if [ "${{ secrets.KEYSTORE_BASE64 }}" != "" ]; then
-          echo "has_secret=true" >> $GITHUB_ENV
-        else
-          echo "has_secret=false" >> $GITHUB_ENV
-        fi
-
-    - name: Decode Keystore
-      if: env.has_secret == 'true'
-      run: |
-        echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > app/keystore.jks
-
-    - name: Build Release APK
-      if: env.has_secret == 'true'
-      run: ./gradlew assembleRelease
-      env:
-        KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-        KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-        KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-
-    - name: Upload Release APK
-      if: env.has_secret == 'true'
-      uses: actions/upload-artifact@v4
-      with:
-        name: CameraTranslator-release
-        path: CameraTranslator/app/build/outputs/apk/release/app-release.apk
         retention-days: 30
