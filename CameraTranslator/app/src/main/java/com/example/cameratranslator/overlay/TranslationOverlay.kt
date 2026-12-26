@@ -13,7 +13,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
@@ -27,7 +29,9 @@ import kotlin.math.roundToInt
 fun TranslationOverlay(
     textElements: List<TextElement>,
     showOriginal: Boolean,
-    opacity: Float = 0.88f
+    opacity: Float = 0.88f,
+    // Must match how the image underneath is scaled. PreviewView uses FILL_CENTER (Crop).
+    contentScale: ContentScale = ContentScale.Crop
 ) {
     val density = LocalDensity.current
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -39,9 +43,11 @@ fun TranslationOverlay(
             val text = if (showOriginal) element.originalText else element.translatedText
             if (text.isNullOrBlank() || element.imageWidth <= 0 || element.imageHeight <= 0) return@forEach
 
-            // PreviewView uses FILL_CENTER. Apply the same center-crop transform to
-            // OCR boxes in the rotated ImageAnalysis coordinate space.
-            val factor = max(screenWidth / element.imageWidth, screenHeight / element.imageHeight)
+            // Apply the same centered transform as the image underneath to the OCR boxes.
+            val factor = contentScale.computeScaleFactor(
+                srcSize = Size(element.imageWidth.toFloat(), element.imageHeight.toFloat()),
+                dstSize = Size(screenWidth, screenHeight)
+            ).scaleX
             val extraX = (screenWidth - element.imageWidth * factor) / 2f
             val extraY = (screenHeight - element.imageHeight * factor) / 2f
             val rawX = extraX + box.left * factor

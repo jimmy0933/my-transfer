@@ -17,7 +17,7 @@ import com.example.cameratranslator.overlay.TranslationOverlay
 fun MainScreen(viewModel: MainViewModel, onNavigateToPicker: () -> Unit, onNavigateToSettings: () -> Unit) {
     val textElements by viewModel.textElements.collectAsState()
     val status by viewModel.statusMessage.collectAsState()
-    var paused by remember { mutableStateOf(false) }
+    val paused by viewModel.isPaused.collectAsState()
     var showOriginal by remember { mutableStateOf(false) }
 
     Box(Modifier.fillMaxSize()) {
@@ -54,10 +54,7 @@ fun MainScreen(viewModel: MainViewModel, onNavigateToPicker: () -> Unit, onNavig
             horizontalArrangement = Arrangement.SpaceEvenly
         ) {
             Button(onClick = onNavigateToPicker) { Text("相簿") }
-            Button(onClick = {
-                paused = !paused
-                viewModel.isPaused = paused
-            }) { Text(if (paused) "恢復" else "暫停") }
+            Button(onClick = viewModel::togglePaused) { Text(if (paused) "恢復" else "暫停") }
             Button(onClick = {
                 showOriginal = !showOriginal
                 viewModel.showOriginal = showOriginal

@@ -1,10 +1,5 @@
 package com.example.cameratranslator.ui
 
-import android.graphics.Bitmap
-import android.graphics.ImageDecoder
-import android.net.Uri
-import android.os.Build
-import android.provider.MediaStore
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -14,37 +9,21 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import com.example.cameratranslator.core.MainViewModel
 import com.example.cameratranslator.overlay.TranslationOverlay
 
 @Composable
 fun ImagePickerScreen(viewModel: MainViewModel) {
-    var selectedImageUri by remember { mutableStateOf<Uri?>(null) }
-    var bitmap by remember { mutableStateOf<Bitmap?>(null) }
-    val context = LocalContext.current
+    val photo by viewModel.photo.collectAsState()
 
-    val textElements by viewModel.textElements.collectAsState()
+    DisposableEffect(Unit) {
+        onDispose { viewModel.clearPhoto() }
+    }
 
     val pickMedia = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) {
-            selectedImageUri = uri
-            try {
-                if (Build.VERSION.SDK_INT < 28) {
-                    bitmap = MediaStore.Images.Media.getBitmap(context.contentResolver, uri)
-                } else {
-                    val source = ImageDecoder.createSource(context.contentResolver, uri)
-                    bitmap = ImageDecoder.decodeBitmap(source) { decoder, _, _ ->
-                        decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
-                        decoder.isMutableRequired = true
-                    }
-                }
-                bitmap?.let { viewModel.processBitmap(it) }
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
-        }
+        if (uri != null) viewModel.translatePhoto(uri)
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -54,14 +33,21 @@ fun ImagePickerScreen(viewModel: MainViewModel) {
             Text("從相簿選擇")
         }
 
+        photo.status?.let { Text(it, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) }
+
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            bitmap?.let { b ->
+            photo.bitmap?.let { b ->
                 Image(
-                    bitmap = b.asImageBitmap(),
+                    bitmap = remember(b) { b.asImageBitmap() },
                     contentDescription = null,
+                    contentScale = ContentScale.Fit,
                     modifier = Modifier.fillMaxSize()
                 )
-                TranslationOverlay(textElements = textElements, showOriginal = false)
+                TranslationOverlay(
+                    textElements = photo.textElements,
+                    showOriginal = false,
+                    contentScale = ContentScale.Fit
+                )
             }
         }
     }
