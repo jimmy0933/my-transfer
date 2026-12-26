@@ -94,8 +94,11 @@ dependencies {
     kapt("androidx.room:room-compiler:$room_version")
     implementation("androidx.room:room-ktx:$room_version")
 
-    // Tesseract (tess-two or similar)
-    implementation("cz.adaptech.tesseract4android:tesseract4android:4.5.0")
+    // Photo rotation on Android 7-8.1
+    implementation("androidx.exifinterface:exifinterface:1.3.7")
+
+    // await() for ML Kit tasks
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.7.3")
 
     // Hilt
     implementation("com.google.dagger:hilt-android:2.48")
@@ -112,14 +115,4 @@ dependencies {
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
-}
-
-dependencies {
-    implementation("cz.adaptech.tesseract4android:tesseract4android:4.5.0")
-    // Coil for image loading
-    implementation("io.coil-kt:coil-compose:2.5.0")
-}
-
-dependencies {
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.7.3")
 }

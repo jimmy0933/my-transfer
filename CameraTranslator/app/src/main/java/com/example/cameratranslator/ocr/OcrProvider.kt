@@ -1,7 +1,6 @@
 package com.example.cameratranslator.ocr
 
 import android.graphics.Bitmap
-import android.media.Image
 import androidx.camera.core.ImageProxy
 import com.example.cameratranslator.core.models.TextElement
 

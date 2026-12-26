@@ -9,11 +9,13 @@ fun MainAppNavigation(viewModel: MainViewModel) {
     var screen by remember { mutableStateOf("Camera") }
     BackHandler(enabled = screen != "Camera") { screen = "Camera" }
     when (screen) {
-        "Camera" -> MainScreen(
-            viewModel = viewModel,
-            onNavigateToPicker = { screen = "Picker" },
-            onNavigateToSettings = { screen = "Settings" }
-        )
+        "Camera" -> CameraPermissionGate(onNavigateToPicker = { screen = "Picker" }) {
+            MainScreen(
+                viewModel = viewModel,
+                onNavigateToPicker = { screen = "Picker" },
+                onNavigateToSettings = { screen = "Settings" }
+            )
+        }
         "Picker" -> ImagePickerScreen(viewModel = viewModel)
         "Settings" -> SettingsScreen(viewModel = viewModel, onBack = { screen = "Camera" })
     }

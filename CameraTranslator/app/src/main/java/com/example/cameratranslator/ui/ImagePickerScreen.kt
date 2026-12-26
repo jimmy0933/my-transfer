@@ -46,6 +46,7 @@ fun ImagePickerScreen(viewModel: MainViewModel) {
                 TranslationOverlay(
                     textElements = photo.textElements,
                     showOriginal = false,
+                    opacity = viewModel.overlayOpacity,
                     contentScale = ContentScale.Fit
                 )
             }

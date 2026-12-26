@@ -4,8 +4,10 @@ import android.content.ContentResolver
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
+import android.graphics.Matrix
 import android.net.Uri
 import android.os.Build
+import androidx.exifinterface.media.ExifInterface
 import java.io.IOException
 import kotlin.math.max
 import kotlin.math.min
@@ -44,6 +46,16 @@ internal fun decodePhoto(resolver: ContentResolver, uri: Uri): Bitmap {
     while (1.0 / sample > scale) sample *= 2
     options.inJustDecodeBounds = false
     options.inSampleSize = sample
-    return resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
+    val bitmap = resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
         ?: throw IOException("Cannot decode image")
+
+    // Unlike ImageDecoder, BitmapFactory ignores the rotation stored by the camera.
+    val degrees = try {
+        resolver.openInputStream(uri)?.use { ExifInterface(it).rotationDegrees } ?: 0
+    } catch (_: IOException) {
+        0
+    }
+    if (degrees == 0) return bitmap
+    val matrix = Matrix().apply { postRotate(degrees.toFloat()) }
+    return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
 }

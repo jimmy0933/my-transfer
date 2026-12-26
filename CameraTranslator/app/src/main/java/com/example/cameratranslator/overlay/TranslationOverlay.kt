@@ -22,7 +22,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.cameratranslator.core.models.TextElement
-import kotlin.math.max
 import kotlin.math.roundToInt
 
 @Composable
@@ -52,12 +51,17 @@ fun TranslationOverlay(
             val extraY = (screenHeight - element.imageHeight * factor) / 2f
             val rawX = extraX + box.left * factor
             val rawY = extraY + box.top * factor
-            val pxX = rawX.coerceIn(0f, (screenWidth - with(density) { 110.dp.toPx() }).coerceAtLeast(0f))
             val pxY = rawY.coerceIn(0f, (screenHeight - with(density) { 42.dp.toPx() }).coerceAtLeast(0f))
-            val minWidthPx = with(density) { 136.dp.toPx() }
-            val desiredWidth = max(minWidthPx, box.width() * factor + with(density) { 24.dp.toPx() })
-            val availableWidth = (screenWidth - pxX - with(density) { 8.dp.toPx() }).coerceAtLeast(minWidthPx)
-            val actualWidth = minOf(desiredWidth.coerceAtMost(with(density) { 300.dp.toPx() }), availableWidth)
+            val (pxX, actualWidth) = with(density) {
+                placeHorizontally(
+                    rawLeft = rawX,
+                    wantedWidth = box.width() * factor + 24.dp.toPx(),
+                    screenWidth = screenWidth,
+                    minWidth = 136.dp.toPx(),
+                    maxWidth = 300.dp.toPx(),
+                    margin = 8.dp.toPx()
+                )
+            }
             Box(
                 modifier = Modifier
                     .offset { IntOffset(pxX.roundToInt(), pxY.roundToInt()) }

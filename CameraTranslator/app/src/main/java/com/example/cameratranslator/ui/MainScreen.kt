@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.example.cameratranslator.camera.CameraPreviewScreen
 import com.example.cameratranslator.core.MainViewModel
+import com.example.cameratranslator.core.TorchStatus
 import com.example.cameratranslator.overlay.TranslationOverlay
 
 @Composable
@@ -18,6 +19,7 @@ fun MainScreen(viewModel: MainViewModel, onNavigateToPicker: () -> Unit, onNavig
     val textElements by viewModel.textElements.collectAsState()
     val status by viewModel.statusMessage.collectAsState()
     val paused by viewModel.isPaused.collectAsState()
+    val torch by viewModel.torch.collectAsState()
     var showOriginal by remember { mutableStateOf(false) }
 
     Box(Modifier.fillMaxSize()) {
@@ -34,7 +36,11 @@ fun MainScreen(viewModel: MainViewModel, onNavigateToPicker: () -> Unit, onNavig
                 .background(Color.Black.copy(alpha = 0.65f), RoundedCornerShape(12.dp))
                 .padding(8.dp))
             Spacer(Modifier.weight(1f))
-            Button(onClick = viewModel::toggleFlashlight, contentPadding = PaddingValues(8.dp)) { Text("手電筒") }
+            if (torch != TorchStatus.UNAVAILABLE) {
+                Button(onClick = viewModel::toggleFlashlight, contentPadding = PaddingValues(8.dp)) {
+                    Text(if (torch == TorchStatus.ON) "關閉手電筒" else "手電筒")
+                }
+            }
             Button(onClick = onNavigateToSettings, contentPadding = PaddingValues(8.dp)) { Text("設定") }
         }
         if (status != null && !paused) {
@@ -55,10 +61,7 @@ fun MainScreen(viewModel: MainViewModel, onNavigateToPicker: () -> Unit, onNavig
         ) {
             Button(onClick = onNavigateToPicker) { Text("相簿") }
             Button(onClick = viewModel::togglePaused) { Text(if (paused) "恢復" else "暫停") }
-            Button(onClick = {
-                showOriginal = !showOriginal
-                viewModel.showOriginal = showOriginal
-            }) { Text(if (showOriginal) "翻譯" else "原文") }
+            Button(onClick = { showOriginal = !showOriginal }) { Text(if (showOriginal) "翻譯" else "原文") }
         }
     }
 }
